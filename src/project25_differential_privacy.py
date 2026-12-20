@@ -25,9 +25,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# -----------------------------
 # Configuration
-# -----------------------------
 RANDOM_SEED = 20261208
 N_PATIENTS = 1000
 N_REPETITIONS = 500
@@ -40,10 +38,7 @@ EPSILON_VALUES = [0.1, 0.5, 1.0, 2.0, 5.0]
 OUTPUT_DIR = Path("outputs")
 GRAPHS_DIR = OUTPUT_DIR / "graphs"
 
-
-# -----------------------------
 # Part 1: Generate synthetic data
-# -----------------------------
 def generate_synthetic_data(n_patients=N_PATIENTS, seed=RANDOM_SEED):
     """Generate a reproducible, entirely synthetic medical-style dataset."""
     rng = np.random.default_rng(seed)
@@ -78,10 +73,7 @@ def generate_synthetic_data(n_patients=N_PATIENTS, seed=RANDOM_SEED):
         "Cholesterol_mg_dL": cholesterol,
     })
 
-
-# -----------------------------
 # Part 2: Reference statistics
-# -----------------------------
 def calculate_reference_statistics(data):
     """Calculate descriptive statistics before adding any noise."""
     glucose = data["Blood_Glucose_mg_dL"]
@@ -94,10 +86,7 @@ def calculate_reference_statistics(data):
         "max": float(glucose.max()),
     }
 
-
-# -----------------------------
 # Part 3: Sensitivity
-# -----------------------------
 def calculate_mean_sensitivity(lower, upper, n_records):
     """
     Global sensitivity of the mean under fixed-size replace-one adjacency.
@@ -111,10 +100,7 @@ def calculate_mean_sensitivity(lower, upper, n_records):
         raise ValueError("lower must be smaller than upper.")
     return (upper - lower) / n_records
 
-
-# -----------------------------
 # Part 4: Laplace mechanism
-# -----------------------------
 def add_laplace_noise(value, sensitivity, epsilon, rng):
     """
     Add Laplace noise calibrated to epsilon-DP for this one query.
@@ -129,10 +115,7 @@ def add_laplace_noise(value, sensitivity, epsilon, rng):
     noise = rng.laplace(loc=0.0, scale=scale)
     return float(value + noise), float(noise), float(scale)
 
-
-# -----------------------------
 # Part 5: Run experiments
-# -----------------------------
 def run_experiments(reference_mean, sensitivity, epsilon_values,
                     repetitions=N_REPETITIONS, seed=RANDOM_SEED + 1):
     """Repeat the noisy query to estimate utility loss for each epsilon."""
@@ -188,10 +171,7 @@ def run_experiments(reference_mean, sensitivity, epsilon_values,
 
     return pd.DataFrame(all_runs), pd.DataFrame(summaries)
 
-
-# -----------------------------
 # Part 6: Visualizations
-# -----------------------------
 def create_graphs(all_runs, summary, reference_mean):
     GRAPHS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -253,10 +233,7 @@ def create_graphs(all_runs, summary, reference_mean):
     plt.savefig(GRAPHS_DIR / "04_reference_vs_noisy_estimates.png", dpi=180)
     plt.close()
 
-
-# -----------------------------
 # Part 7: Main program
-# -----------------------------
 def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
     GRAPHS_DIR.mkdir(parents=True, exist_ok=True)
